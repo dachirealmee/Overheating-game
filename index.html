@@ -1,0 +1,182 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Phone temperature simulator</title>
+<meta name="claude:search" content="Interactive phone temperature simulator. Pick a phone (Samsung Galaxy Note 7, Poco X3 Pro, Poco M3, OnePlus 9 Pro), drag a slider from -30 C to 60 C and watch its front, back, screen and battery respond, with each phone's own camera layout, front cutout and brand name. Shows Apple's published operating (0 to 35 C) and storage (-20 to 45 C) ranges, with modeled overheat, cold shutdown and a breakup at extreme heat. Also called a thermal limit demo.">
+<style>
+:root{
+  --bg:#eef1f5;--fg:#1c2330;--muted:#5d6878;--card:#ffffff;--line:#d6dce5;
+  --accent:#2d5fa8;--ok:#2f7d52;--warn:#9a6212;--bad:#b83232;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10141b;--fg:#e4e9f1;--muted:#98a3b5;--card:#181e28;--line:#2a3340;
+    --accent:#8ab4ee;--ok:#6fcf97;--warn:#f0c070;--bad:#f08080;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10141b;--fg:#e4e9f1;--muted:#98a3b5;--card:#181e28;--line:#2a3340;
+  --accent:#8ab4ee;--ok:#6fcf97;--warn:#f0c070;--bad:#f08080;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 "Inter",system-ui,-apple-system,sans-serif;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+h1{font-size:18px;margin:0 0 2px;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 16px;font-size:13px}
+.wrap{max-width:560px;width:100%;box-sizing:border-box;margin:0 auto;display:flex;flex-direction:column;gap:16px;min-width:0}
+.stage{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;min-width:0;max-width:100%}
+.stage-box{position:relative;margin:0 auto;perspective:1000px;max-width:100%}
+.wrap>*,.stage>*{min-width:0;max-width:100%;box-sizing:border-box}
+input[type=range]{width:100%;min-width:0}
+.rig{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .4s}
+.rig.hide{opacity:0}
+.face{position:absolute;inset:0;border-radius:var(--radius,36px);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--body,hsl(210 50% 55%));box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 0 0 2px rgba(255,255,255,.25);transition:background .5s}
+.front{padding:11px}
+.front.bezel-black{background:#0c0c0d}
+.front.ip6{padding:15px}
+.front.ip6::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:#000;border-radius:30px 30px 0 0;z-index:15;pointer-events:none}
+.front.home-btn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;border-radius:0 0 30px 30px;background:linear-gradient(#cfd3d8,#cfd3d8) 40px 14px/14px 16px no-repeat,linear-gradient(#111,#111) 43px 17px/8px 10px no-repeat,linear-gradient(#cfd3d8,#cfd3d8) 84px 5px/20px 34px no-repeat,linear-gradient(#111,#111) 86px 8px/16px 28px no-repeat,linear-gradient(-45deg,transparent 44%,#cfd3d8 44% 56%,transparent 56%) 140px 14px/12px 8px no-repeat,linear-gradient(45deg,transparent 44%,#cfd3d8 44% 56%,transparent 56%) 140px 22px/12px 8px no-repeat,#111;z-index:4;pointer-events:none}
+.face.front.s4w .notch.bar{background:#eef0f2}
+.face.front.home-btn.s4w::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;border-radius:0 0 30px 30px;background:linear-gradient(#8a8f97,#8a8f97) 40px 14px/14px 16px no-repeat,linear-gradient(#eef0f2,#eef0f2) 43px 17px/8px 10px no-repeat,linear-gradient(#8a8f97,#8a8f97) 84px 5px/20px 34px no-repeat,linear-gradient(#eef0f2,#eef0f2) 86px 8px/16px 28px no-repeat,linear-gradient(-45deg,transparent 44%,#8a8f97 44% 56%,transparent 56%) 140px 14px/12px 8px no-repeat,linear-gradient(45deg,transparent 44%,#8a8f97 44% 56%,transparent 56%) 140px 22px/12px 8px no-repeat,#eef0f2;z-index:4;pointer-events:none}
+.face.front.s3mb{background:#2d4a6e}
+.face.front.s3mb .notch.bar{background:#2d4a6e}
+.face.front.home-btn.s3mb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;border-radius:0 0 30px 30px;background:linear-gradient(#cfd3d8,#cfd3d8) 20px 14px/14px 16px no-repeat,linear-gradient(#111,#111) 23px 17px/8px 10px no-repeat,linear-gradient(#cfd3d8,#cfd3d8) 62px 5px/20px 34px no-repeat,linear-gradient(#111,#111) 64px 8px/16px 28px no-repeat,linear-gradient(-45deg,transparent 44%,#cfd3d8 44% 56%,transparent 56%) 118px 14px/12px 8px no-repeat,linear-gradient(45deg,transparent 44%,#cfd3d8 44% 56%,transparent 56%) 118px 22px/12px 8px no-repeat,#2d4a6e;z-index:4;pointer-events:none}
+.front.home-btn.oldbg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;border-radius:0 0 30px 30px;background:linear-gradient(#cfd3d8,#cfd3d8) 83px 11px/24px 22px no-repeat,linear-gradient(#111,#111) 85px 13px/20px 18px no-repeat,linear-gradient(#cfd3d8,#cfd3d8) 40px 16px/10px 10px no-repeat,linear-gradient(#cfd3d8,#cfd3d8) 140px 15px/10px 12px no-repeat,linear-gradient(#111,#111) 142px 17px/6px 8px no-repeat,linear-gradient(-45deg,transparent 44%,#cfd3d8 44% 56%,transparent 56%) 124px 12px/12px 8px no-repeat,linear-gradient(45deg,transparent 44%,#cfd3d8 44% 56%,transparent 56%) 124px 20px/12px 8px no-repeat,#111;z-index:4;pointer-events:none}
+.back{transform:rotateY(180deg);overflow:hidden}
+.screen{position:relative;width:100%;height:100%;border-radius:calc(var(--radius,36px) - 10px);overflow:hidden;background:#0b1020;transition:opacity .5s}
+.wall{position:absolute;inset:0;background:linear-gradient(160deg,#3a5a9a,#1d2d55 60%,#131c37);transition:background .5s}
+.screen.dim .wall{filter:brightness(.55)}
+.screen.cold .wall{filter:saturate(.35) brightness(.8)}
+/* front cutouts, one style per phone */
+.notch{position:absolute;z-index:3;background:#000;display:none}
+.notch.drop{display:block;top:0;left:50%;transform:translateX(-50%);width:70px;height:26px;border-radius:0 0 34px 34px;background:radial-gradient(circle at 50% 50%,#6a7080 0 2.5px,transparent 3.5px),#000;box-shadow:0 0 0 0 transparent}
+.notch.punch{display:block;top:12px;left:50%;transform:translateX(-50%);width:11px;height:11px;border-radius:50%}
+.front-logo{position:absolute;top:30px;left:0;right:0;text-align:center;font-size:7px;letter-spacing:.22em;color:#d8dde6;z-index:3;display:none}
+.front-logo.on{display:block}
+.screen.nokia{background:#e4e7ea}
+.screen.nokia::after{display:none}
+.nokia-keys{position:absolute;left:14%;top:48%;width:72%;height:46%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(5,1fr);gap:4px;z-index:2;font:600 12px/1 sans-serif;color:#222}
+.nokia-keys span{display:flex;align-items:center;justify-content:center}
+.nokia-keys span:nth-child(n+4){background:#f3f5f7;border-radius:5px;box-shadow:0 1px 0 #7a7f86}
+.nokia-keys .end{margin:auto;width:18px;height:18px;border-radius:50%;background:#d6302b}
+.nokia-keys .call{margin:auto;width:18px;height:18px;border-radius:50%;background:#2fa84f}
+.screen.nokia .wall,.screen.nokia .status,.screen.nokia .clock,.screen.nokia .apps,.screen.nokia .snow{display:none}
+.screen.nokia::before{content:"";position:absolute;left:16%;top:14%;width:68%;height:30%;background:#9fb59a;border:3px solid #6a7068;border-radius:3px;box-shadow:inset 0 0 8px rgba(0,0,0,.3);z-index:1}
+.screen.nokia::after{content:"";position:absolute;left:14%;top:52%;width:72%;height:40%;border-radius:6px;background:linear-gradient(90deg,transparent 0 calc(33.33% - 2px),#3a3f46 calc(33.33% - 2px) 33.33%,transparent 33.33% calc(66.66% - 2px),#3a3f46 calc(66.66% - 2px) 66.66%,transparent 66.66%),linear-gradient(transparent 0 calc(25% - 2px),#3a3f46 calc(25% - 2px) 25%,transparent 25% calc(50% - 2px),#3a3f46 calc(50% - 2px) 50%,transparent 50% calc(75% - 2px),#3a3f46 calc(75% - 2px) 75%,transparent 75%);z-index:1}
+.notch.vbig{width:64px;height:24px;border-radius:0 0 28px 28px}
+.notch.vnotch{display:block;top:0;left:50%;transform:translateX(-50%);width:46px;height:20px;border-radius:0 0 22px 22px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.notch.vnotch.vbig{clip-path:none;width:44px;height:16px;border-radius:0 0 18px 18px}
+.notch.hole{display:block;top:14px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%}
+.notch.punch-right{display:block;top:14px;right:16px;left:auto;width:11px;height:11px;border-radius:50%}
+.notch.punch-left{display:block;top:14px;left:16px;width:11px;height:11px;border-radius:50%}
+.notch.bar{display:block;top:0;left:0;width:100%;height:14px;border-radius:0 0 10px 10px;background:#111}
+.status{position:absolute;top:10px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:10px;color:#fff;z-index:2}
+.clock{position:absolute;top:68px;left:12px;right:12px;text-align:center;color:#fff;z-index:2}
+.clock b{display:block;font-size:40px;font-weight:300;line-height:1}
+.clock span{font-size:11px;opacity:.85}
+.apps{position:absolute;bottom:54px;left:18px;right:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;z-index:2}
+.apps i{display:block;aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.22)}
+.screen.tablet .clock{top:22px}
+.screen.tablet .apps{top:112px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:124px;gap:6px}
+.front.tabletface::after{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#6b7078;box-shadow:0 0 0 1px #3a3e45;z-index:6;pointer-events:none}
+.overlay{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;background:#000}
+.overlay.show{display:flex}
+.overlay .big{font-size:13px;font-weight:600;margin-bottom:6px}
+.overlay .small{font-size:11px;opacity:.75}
+.snow{position:absolute;inset:0;z-index:4;background:linear-gradient(180deg,rgba(210,235,255,.55),rgba(170,210,245,.25));display:none}
+.snow.show{display:block}
+/* back camera modules, one layout per phone */
+.cam{position:absolute;top:18px;left:16px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:6px;padding:8px;background:#1b1f27;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.cam-vert{width:44px;height:100px;flex-direction:column;border-radius:22px}
+.cam-square{width:92px;height:92px;border-radius:18px}
+.cam-rect{width:56px;height:108px;flex-direction:column;border-radius:16px}
+.cam-circle{width:86px;height:86px;border-radius:50%}
+.lens{position:relative;width:26px;height:26px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 35% 35%,#4a5873,#0a0d14 70%);box-shadow:inset 0 0 0 3px #2a2f3a}
+.cam-vert .lens,.cam-rect .lens{width:20px;height:20px}
+.cam-vert .lens:nth-child(4),.cam-rect .lens:nth-child(4),.cam-circle .lens:nth-child(4){display:none}
+.cam-circle .lens{width:24px;height:24px}
+.flash{position:absolute;bottom:8px;right:8px;width:12px;height:12px;border-radius:50%;background:#f4e6b0;box-shadow:0 0 6px rgba(255,240,180,.6)}
+.cam-square .flash{bottom:auto;top:8px;right:8px}
+.brand{position:absolute;z-index:2;color:var(--brandc,#fff);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;white-space:nowrap}
+.brand.center{bottom:26px;left:0;right:0;text-align:center}
+.brand.left{bottom:24px;left:18px}
+.brand.mid{top:50%;left:0;right:0;transform:translateY(-50%);text-align:center;font-size:12px}
+.brand.right{top:44%;right:16px;transform:translateY(-50%);font-size:12px}
+.cam-round{width:96px;height:96px;border-radius:50%;top:44px;left:50%;transform:translateX(-50%);background:#0a0a0c}
+.band{position:absolute;top:0;bottom:0;left:24%;width:52%;background:rgba(0,0,0,.28);display:none}
+.band.on{display:block}
+.brand.gtmside{top:80px;left:96px;right:auto;writing-mode:horizontal-tb;transform:none;font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:lowercase;color:#d8dde6}
+.brand.gtmside::before{content:"naoto fusawaka";position:absolute;left:0;top:32px;font-family:"Brush Script MT","Segoe Script",cursive;font-size:12px;letter-spacing:0;text-transform:none;color:#000;white-space:nowrap}
+.brand.gtmside::after{content:"DESIGNED BY";position:absolute;left:0;top:22px;font-size:6px;font-weight:700;letter-spacing:.12em;color:#000;white-space:nowrap}
+.brand.gtmtext{top:24px;left:44px;right:auto;font-size:4px;font-weight:700;letter-spacing:0;line-height:1.6;white-space:normal;width:26px;color:#d8dde6;text-transform:uppercase}
+.brand.xbrand3{top:70%;left:50%;right:auto;writing-mode:vertical-rl;transform:translate(-50%,-50%) rotate(180deg);font-size:26px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#0c0c0d;text-shadow:2px 0 #ffd400,-2px 0 #00c2ff,0 2px #ff3d7f,0 -2px #39e07a,1.5px 1.5px #ffd400,-1.5px -1.5px #00c2ff,1.5px -1.5px #ff3d7f,-1.5px 1.5px #39e07a}
+.brand.xbrand2{top:50%;left:0;right:0;transform:translateY(-50%);text-align:center;font-size:30px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0c0c0d;text-shadow:2px 0 #ffd400,-2px 0 #00c2ff,0 2px #ff3d7f,0 -2px #39e07a,1.5px 1.5px #ffd400,-1.5px -1.5px #00c2ff,1.5px -1.5px #ff3d7f,-1.5px 1.5px #39e07a}
+.brand.xbrand{top:62%;left:26px;right:auto;transform:rotate(-72deg);transform-origin:left center;font-size:26px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#9fe0ff}
+.cam-round .lens{width:26px;height:26px}
+.cam-round .flash{top:12px;left:12px;bottom:auto;right:auto}
+.cam-x3one{width:96px;height:96px;border-radius:50%;top:44px;left:50%;transform:translateX(-50%);background:#0a0a0c}
+.cam-x3one .lens{width:38px;height:38px}
+.cam-x3one .lens:nth-child(n+5){display:none}
+.cam-x3one .lens:nth-child(4){position:absolute;width:22px;height:22px;left:14px;bottom:14px;top:auto}
+.cam-x3one .lens:nth-child(2),.cam-x3one .lens:nth-child(3){position:absolute;width:24px;height:24px;right:12px}
+.cam-x3one .lens:nth-child(2){top:14px}
+.cam-x3one .lens:nth-child(3){bottom:14px}
+.cam-x3one .flash{display:block;top:12px;left:12px;bottom:auto;right:auto;width:22px;height:22px}
+.brand.upper{top:49%;left:0;right:0;transform:translateY(-50%);text-align:center;font-size:12px}
+.cam-note{width:50px;height:50px;top:90px;left:66px;flex-direction:row;justify-content:center;align-items:center;gap:0;padding:0;background:linear-gradient(160deg,#8a929e,#3a404b 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.25);border-radius:6px}
+.cam-note .lens{width:26px;height:26px}
+.cam-note .lens:nth-child(n+2){display:none}
+.cam-note .flash{bottom:auto;top:50%;transform:translateY(-50%);right:-20px;width:12px;height:26px;border-radius:3px;background:linear-gradient(to bottom,#ffd84a 50%,#2a2f3a 50%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.cam-m3{width:172px;height:90px;top:12px;left:2px;flex-direction:column;flex-wrap:nowrap;align-content:flex-start;align-items:flex-start;justify-content:flex-start;padding:11px 0 0 2px;border-radius:14px;background:#0c0c0e;gap:8px;box-sizing:border-box}
+.cam-m3 .lens{width:16px;height:16px;box-shadow:inset 0 0 0 2px #2a2f3a}
+.cam-m3 .lens:nth-child(n+4){display:none}
+.cam-m3 .flash{top:16px;left:30px;bottom:auto;right:auto;transform:none;width:8px;height:8px;background:#f4e6b0;box-shadow:0 0 4px rgba(255,240,180,.6)}
+.brand.m3brand{top:57px;right:28px;left:auto;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:26px;font-weight:800;letter-spacing:0;text-transform:none}
+.cam-op{width:80px;height:118px;top:18px;left:16px;display:block;background:rgba(0,0,0,.18);border-radius:18px}
+.cam-op .lens{position:absolute;width:28px;height:28px}
+.cam-op .lens:nth-child(1){top:12px;left:12px}
+.cam-op .lens:nth-child(2){top:50px;left:12px}
+.cam-op .lens:nth-child(3){bottom:10px;left:12px;width:18px;height:18px}
+.cam-op .lens:nth-child(4){bottom:10px;right:10px;width:18px;height:18px}
+.cam-op .flash{top:14px;right:12px;bottom:auto;width:10px;height:10px;background:#e9e9e9;box-shadow:none}
+.brand.oplogo{top:60%;left:0;right:0;transform:translateY(-50%);text-align:center;font-size:26px;font-weight:700;letter-spacing:0;text-transform:none}
+.cam-a02{width:50px;height:118px;top:30px;left:0px;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 0 0 4px;box-sizing:border-box;border-radius:10px;background:#1b2233;gap:9px}
+.cam-a02 .lens{width:20px;height:20px}
+.cam-a02 .lens:nth-child(n+4){display:none}
+.cam-a02 .flash{top:8px;right:8px;left:auto;bottom:auto;width:8px;height:8px;background:#f4e6b0;box-shadow:0 0 4px rgba(255,240,180,.6)}
+.brand.lower{top:80%;left:0;right:0;transform:translateY(-50%);text-align:center;font-size:12px;letter-spacing:.14em}
+.cam-rm{left:8px;top:12px;width:72px;height:138px;border-radius:12px;background:linear-gradient(180deg,#6a707a,#3d434c);display:block}
+.cam-rm .lens{position:absolute;width:24px;height:24px;box-shadow:inset 0 0 0 3px #9aa2ad}
+.cam-rm .lens:nth-child(1){top:14px;left:20px}
+.cam-rm .lens:nth-child(2){top:60px;left:12px;width:14px;height:14px}
+.cam-rm .lens:nth-child(3){top:100px;left:20px}
+.cam-rm .lens:nth-child(4){top:60px;left:42px;width:14px;height:14px}
+.cam-rm::before{content:"";position:absolute;top:100px;right:8px;width:16px;height:22px;border-radius:3px;background:#111}
+.cam-rm::after{content:"";position:absolute;top:66px;right:4px;width:8px;height:8px;border-radius:50%;background:#d7262b}
+.cam-rm .flash{top:24px;left:54px;right:auto;bottom:auto;width:8px;height:8px;background:#f4e6b0;box-shadow:0 0 4px rgba(255,240,180,.6)}
+.brand.rmlow{top:74%;left:16px;right:auto;transform:translateY(-50%);font-size:14px;font-weight:600;letter-spacing:0;text-transform:none}
+.cam-pf{left:11px;top:11px;width:101px;height:86px;border-radius:0;background:none;display:block}
+.cam-pf::before{content:"";position:absolute;left:0;top:0;width:76px;height:40px;border-radius:14px;background:#0b0c0e;z-index:0}
+.cam-pf::after{content:"";position:absolute;left:0;top:46px;width:76px;height:40px;border-radius:14px;background:#0b0c0e;z-index:0}
+.cam-pf .lens{position:absolute;width:22px;height:22px;box-shadow:inset 0 0 0 3px #1b2030;z-index:1}
+.cam-pf .lens:nth-child(1){top:9px;left:40px}
+.cam-pf .lens:nth-child(2){top:57px;left:14px}
+.cam-pf .lens:nth-child(3){top:57px;left:51px}
+.cam-pf .lens:nth-child(4){display:none}
+.cam-pf .flash{top:13px;left:16px;right:auto;bottom:auto;width:14px;height:14px;border-radius:50%;background:#f4f6fa;box-shadow:0 0 4px rgba(255,255,255,.5);z-index:1}
+.brand.gcenter{top:52%;left:0;right:0;transform:translateY(-50%);text-align:center;font-size:44px;font-weight:400;letter-spacing:0;text-transform:none}
+.cam-mi11{left:8px;top:16px;width:84px;height:104px;border-radius:22px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);display:block}
+.cam-mi11 .lens{position:absolute;width:14px;height:14px;box-shadow:inset 0 0 0 2px #1b2030}
+.cam-mi11::before{content:"";position:absolute;left:6px;top:6px;width:36px;height:98px;border-radius:14px;background:#0b0c0e;box-sizing:border-box}
+.cam-mi11 .lens:nth-child(1){top:9px;left:12px;width:26px;height:26px;box-shadow:0 0 0 4px #f5f7fa,inset 0 0 0 3px #1b2030}
+.cam-mi11 .lens:nth-child(2){top:15px;left:58px}
+.cam-mi11::after{content:none}
+.cam-mi11 .lens:nth-child(3){top:64px;left:12px;width:26px;height:26px;box-shadow:0 0 0 4px #8a929e,inset 0 0 0 3px #1b2030}
+.cam-mi11 .lens:nth-child(4){display:none}
+.cam-mi11 .flash{top:66px;left:62px;right:auto;bottom:auto;width:8px;height:8px;background:#f4e6b0;box-shadow:0 0 4px rgba(255,240,180,.6);z-index:2}
+.brand.mi11brand{top:74%;left:14px;right:auto;transform:rotate(180deg);writing-mode:vertical-rl;font-size:14px;font-weight:600;letter-spacing:.15em;text-transform:lowercase}
+.cam-s21{left:8px;top:10px;width:56px;height:120px;border-radius:14px;background:#0f1115;display:block}
+.cam-s21 .lens{position:absolute;width:26px;height:26px;box-shadow:inset 0 0 0 3px #2a2f3a}
+.cam-s21 .lens:nth-child(1){top:1px;left:9px}
+.cam-s21 .lens:nth-child(2){top:47px;left:9px}
+.cam-s21 .lens:nth-child(3){top:84px;left:
